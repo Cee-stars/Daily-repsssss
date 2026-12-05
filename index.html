@@ -173,10 +173,8 @@ button{background:none;border:0;cursor:pointer}
   box-sizing:border-box;
 }
 .day.pad{background:none;border:0}
-.day[data-l="vh"]{background:var(--lv-vh);border-color:var(--ln-vh);color:#fff;font-weight:700}
-.day[data-l="hi"]{background:var(--lv-hi);border-color:var(--ln-hi)}
-.day[data-l="mo"]{background:var(--lv-mo);border-color:var(--ln-mo)}
-.day[data-l="lo"]{background:var(--lv-lo);border-color:var(--ln-lo);color:#BFBDB8}
+.day[data-ring="1"]{border-color:transparent;background-clip:padding-box}
+.day[data-full="1"]{font-weight:800}
 .day[data-future="1"]{background:none;border-color:#F0EEE9;color:#DCDAD5}
 .day[data-sel="1"]{box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--ink)}
 .day[data-today="1"]{font-weight:800;text-decoration:underline;text-underline-offset:2px}
@@ -184,11 +182,8 @@ button{background:none;border:0;cursor:pointer}
 /* 凡例 */
 .lg{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .lg span{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#8E8C88}
-.lg span::before{content:"";width:11px;height:11px;border-radius:50%;box-sizing:border-box;
-  background:var(--lv-lo);border:1.5px solid var(--ln-lo)}
-.lg span[data-l="vh"]::before{background:var(--lv-vh);border-color:var(--ln-vh)}
-.lg span[data-l="hi"]::before{background:var(--lv-hi);border-color:var(--ln-hi)}
-.lg span[data-l="mo"]::before{background:var(--lv-mo);border-color:var(--ln-mo)}
+.lg span::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--d,var(--lv-lo))}
+.lg small{flex-basis:100%;font-size:11px;font-weight:600;color:#BFBDB8}
 
 /* ---- タスク ---- */
 /* Activity の下のロードマップ。写真が主役なので枠は最小限 */
@@ -1015,9 +1010,7 @@ body::before{content:none}   /* 写真の地は真っ白。放射グラデーシ
   </div>
   <div class="wd"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
   <div class="days" id="days"></div>
-  <div class="lg">
-    <span data-l="vh">全部</span><span data-l="hi">多い</span><span data-l="mo">少し</span><span data-l="lo">なし</span>
-  </div>
+  <div class="lg" id="lg"></div>
 </section>
 
 <section class="road">
@@ -2198,6 +2191,29 @@ function render(){
 
 /* ひと月ぶんの丸を描く。色はその日にやった割合で4段階。
    anchor はその月のどこかの日。月曜はじまり（写真に合わせた）。 */
+/* その日の丸。枠ごとに扇形に切って、その枠を全部やった色だけを塗る。
+   全部の枠をやり切った日は、どの扇形も色が付くので、輪が全色になる。
+   まだのところは薄い灰色のままなので、何ができていて何が残っているかが見える。
+   「コア習慣が終わったら全部できた色にする」はやめた。
+   1つ終わっただけで全部できた色になっていた。 */
+function dayRing(d){
+  const list = tasksFor(d);
+  const cats = CATS.filter(c => list.some(t => t.cat===c.id));
+  if(!cats.length) return null;
+
+  const doneCat = c => list.filter(t=>t.cat===c.id).every(t=>isDone(d,t.id));
+  const step = 360 / cats.length;
+  const stops = cats.map((c,i)=>{
+    const col = doneCat(c) ? c.c : "#EDEBE5";
+    return col+" "+(i*step).toFixed(2)+"deg "+((i+1)*step).toFixed(2)+"deg";
+  });
+  return {
+    /* 真ん中を白く抜いて輪にする。数字は白の上なので、どの色でも読める */
+    css: "radial-gradient(closest-side, #fff 0 60%, transparent 60%), conic-gradient("+stops.join(",")+")",
+    full: cats.every(doneCat)
+  };
+}
+
 function renderWeek(){
   const el=$("#days"); el.innerHTML="";
   const a=new Date(anchor+"T00:00:00");
@@ -2216,16 +2232,35 @@ function renderWeek(){
     if(d>tdy){
       b.dataset.future="1"; b.disabled=true;
     }else{
-      const list=tasksFor(d);
-      const total=list.length||1;                 // 0 で割らない
-      const n=list.filter(t=>isDone(d,t.id)).length;
-      const pct=n/total;
-      b.dataset.l = (pct>=1||coreDone(d)) ? "vh" : pct>=.6 ? "hi" : pct>0 ? "mo" : "lo";
+      const r=dayRing(d);
+      if(r){
+        /* 一括の background だと background-clip が初期値に戻って、
+           扇形が丸からはみ出す。個別に指定する。 */
+        b.style.backgroundImage=r.css;
+        b.style.backgroundColor="transparent";
+        b.dataset.ring="1";
+        if(r.full) b.dataset.full="1";
+      }
       b.onclick=()=>{ sel=d; render(); };
     }
     if(d===sel)  b.dataset.sel="1";
     if(d===tdy)  b.dataset.today="1";
     el.appendChild(b);
+  }
+
+  /* 凡例。枠ごとの色と、全部やった日の見え方 */
+  const lg=$("#lg");
+  if(lg){
+    lg.innerHTML="";
+    CATS.filter(c=>state.tasks.some(t=>t.cat===c.id)).forEach(c=>{
+      const sp=document.createElement("span");
+      sp.style.setProperty("--d", c.c);
+      sp.textContent=c.jp;
+      lg.appendChild(sp);
+    });
+    const note=document.createElement("small");
+    note.textContent="全部やった日は輪が全色になります";
+    lg.appendChild(note);
   }
 
   $("#wMonth").textContent = (m+1)+"月 \u25BE";
