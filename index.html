@@ -372,6 +372,8 @@ body[data-hinted="1"] .task .more{display:none}
   border-radius:999px 0 0 999px;
   box-shadow:-2px 2px 12px rgba(214,104,140,.34);
   touch-action:none;            /* 指で動かすので、ブラウザのスクロールに取られないように */
+  -webkit-touch-callout:none;   /* 長押しで iOS の吹き出しが出ないように */
+  -webkit-user-select:none;user-select:none;
   transition:box-shadow .2s var(--ease), transform .2s var(--ease);
 }
 .winTab[data-side="left"]{right:auto;left:0;border-radius:0 999px 999px 0;
@@ -3165,7 +3167,7 @@ $$("#daySeg button").forEach(b=>{
 $("#wPrev").onclick=()=>shiftMonth(-1);
 $("#wMonth").onclick=()=>{ anchor=today(); sel=today(); render(); };
 $("#wNext").onclick=()=>shiftMonth(1);
-$("#btnEdit").onclick=()=>{ renderEdit(); $("#sheetEdit").classList.add("on"); };
+$("#btnEdit").onclick=()=>{ renderEdit(); openSheet($("#sheetEdit")); };
 $("#btnRoad").onclick=()=>openShot("roadmap.webp");
 $("#btnAdd").onclick=()=>{
   const name=$("#newName").value.trim();
@@ -3175,7 +3177,16 @@ $("#btnAdd").onclick=()=>{
   save({tasks:true}); renderEdit(); render(); toast("追加しました");
 };
 $$("[data-close]").forEach(b=>b.onclick=()=>$$(".sheet").forEach(s=>s.classList.remove("on")));
-$$(".sheet").forEach(s=>s.addEventListener("click",e=>{ if(e.target===s) s.classList.remove("on"); }));
+/* 幕（シートの外側）を押すと閉じる。
+   ただし開いた直後は閉じない。指でつまみを叩いて開いたとき、
+   指を離した場所にあとから click が来て、それが幕に当たって
+   その場で閉じてしまうため。 */
+function openSheet(el){ el.dataset.openAt = String(Date.now()); el.classList.add("on"); }
+$$(".sheet").forEach(s=>s.addEventListener("click",e=>{
+  if(e.target!==s) return;
+  if(Date.now() - (+s.dataset.openAt || 0) < 400) return;
+  s.classList.remove("on");
+}));
 
 /* ---- 同期の設定 ---- */
 function maskToken(t){
@@ -3225,7 +3236,7 @@ $("#syncChip").onclick=()=>{
   /* Cloudflare を使っていないときだけ、GitHub の欄を開いて見せる */
   $("#ghWrap").open = !cfReady();
 
-  $("#sheetSync").classList.add("on");
+  openSheet($("#sheetSync"));
 };
 /* 👁 は「隠す／見せる」だけでなく、欄が空なら保存してある鍵を出す。
    鍵は端末の中にあるのに取り出せない、という詰まり方を無くすため。 */
@@ -3530,7 +3541,7 @@ function winAddOpen(on){
   if(on){ $("#winText").value=""; $("#winText").focus(); }
 }
 
-function openWins(){ renderWins(); winAddOpen(false); $("#sheetWin").classList.add("on"); }
+function openWins(){ renderWins(); winAddOpen(false); openSheet($("#sheetWin")); }
 
 /* つまみを置く位置。上下は画面の高さに対する割合で覚える */
 function winTabPlace(){
@@ -3546,28 +3557,26 @@ function winTabPlace(){
 
 (function winTabDrag(){
   const t=$("#winTab"); if(!t) return;
-  let id=null, moved=0, startY=0, startTop=0;
+  let id=null, moved=0, startY=0, startX=0, startTop=0;
 
-  t.addEventListener("pointerdown", e=>{
-    id=e.pointerId; moved=0;
-    startY=e.clientY; startTop=t.getBoundingClientRect().top;
-    t.setPointerCapture(id);
-    t.dataset.drag="1";
-  });
-
-  t.addEventListener("pointermove", e=>{
-    if(id===null || e.pointerId!==id) return;
-    const dy=e.clientY-startY;
-    moved=Math.max(moved, Math.abs(dy), Math.abs(e.clientX-t.getBoundingClientRect().left));
+  /* 動きの監視は window に付ける。つまみは幅 40px しかないので、
+     つまみ自身に付けると、指が横に少しずれただけで監視が切れる。
+     iPhone で動かなかったのはこれが原因。 */
+  const onMove = e=>{
+    if(id===null || (e.pointerId!==undefined && e.pointerId!==id)) return;
+    const dy=e.clientY-startY, dx=e.clientX-startX;
+    moved=Math.max(moved, Math.abs(dy), Math.abs(dx));
     const h=t.offsetHeight;
-    const top=Math.min(innerHeight-h-8, Math.max(8, startTop+dy));
-    t.style.top=top+"px";
+    t.style.top = Math.min(innerHeight-h-8, Math.max(8, startTop+dy)) + "px";
     /* 指が画面の真ん中を越えたら、その場で端を入れ替えて見せる */
     t.dataset.side = (e.clientX < innerWidth/2) ? "left" : "right";
-  });
+  };
 
-  const end = e=>{
-    if(id===null || (e && e.pointerId!==id)) return;
+  const onEnd = e=>{
+    if(id===null || (e && e.pointerId!==undefined && e.pointerId!==id)) return;
+    removeEventListener("pointermove", onMove);
+    removeEventListener("pointerup", onEnd);
+    removeEventListener("pointercancel", onEnd);
     try{ t.releasePointerCapture(id); }catch(err){}
     id=null; delete t.dataset.drag;
     const r=t.getBoundingClientRect();
@@ -3576,8 +3585,24 @@ function winTabPlace(){
     lsPut(WINPOS_KEY, JSON.stringify({side:t.dataset.side, y:+y.toFixed(4)}));
     if(moved < 6) openWins();          // ほとんど動いていなければ「押した」とみなす
   };
-  t.addEventListener("pointerup", end);
-  t.addEventListener("pointercancel", end);
+
+  t.addEventListener("pointerdown", e=>{
+    id = (e.pointerId!==undefined) ? e.pointerId : 1;
+    moved=0; startY=e.clientY; startX=e.clientX;
+    startTop=t.getBoundingClientRect().top;
+    t.dataset.drag="1";
+    try{ t.setPointerCapture(id); }catch(err){}
+    addEventListener("pointermove", onMove);
+    addEventListener("pointerup", onEnd);
+    addEventListener("pointercancel", onEnd);
+    e.preventDefault();
+  });
+
+  /* Safari は指が動くとページを動かそうとして、途中で pointer の流れを切る。
+     touch-action:none だけでは足りないことがあるので、掴んでいる間は
+     touchmove も止める。passive:false でないと preventDefault が効かない。 */
+  t.addEventListener("touchmove", e=>{ if(id!==null) e.preventDefault(); }, {passive:false});
+
   /* 画面の大きさが変わると割合の基準も変わる。置き直す */
   addEventListener("resize", ()=>{ if(id===null) winTabPlace(); }, {passive:true});
 })();
