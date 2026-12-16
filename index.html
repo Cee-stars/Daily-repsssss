@@ -1221,7 +1221,7 @@ const DEFAULT_TASKS = [
 
   {id:"shunkan", cat:"grammar", name:"瞬間英作文", core:false, dayType:"both", reps:2, min:30, note:""},
 
-  {id:"atsuhyo", cat:"grammar", name:"Atsu 表", core:false, dayType:"both", min:30, note:""},
+  {id:"atsuhyo", cat:"grammar", name:"文法", core:false, dayType:"both", min:60, minPlus:true, note:""},
 
 
   {id:"undsh", cat:"pron", name:"サイトラシャドーイング", core:false, dayType:"both",
@@ -1249,7 +1249,7 @@ const DEFAULT_TASKS = [
    上の一覧を直したときは、この数字を1つ増やすこと。
    （時刻で比べていたが、端末で★を付け直すなどすると、その時刻が
      判定の時刻を追い越して入れ替えが届かなくなるのでやめた） */
-const TASKS_REV = 59;
+const TASKS_REV = 60;
 
 const KEY = "dailyreps.v2";
 const REMOTE = "data/state.json";   // Artifact 版の保存先
@@ -2317,8 +2317,9 @@ function renderTasks(){
     const h=document.createElement("div");
     h.className="cat"; h.style.setProperty("--c",cat.c);
     const catMin = list.reduce((n,t)=>n+(+t.min||0), 0);
+    const catPlus = list.some(t=>t.minPlus);   // 1つでも「以上」があれば合計も「以上」
     h.innerHTML='<i></i><h2>'+cat.name+'</h2><span>'+
-      (catMin ? catMin+'分 ・ ' : '')+
+      (catMin ? catMin+'分'+(catPlus?'以上':'')+' ・ ' : '')+
       list.filter(t=>done.includes(t.id)).length+"/"+list.length+'</span>';
     el.appendChild(h);
 
@@ -2336,7 +2337,7 @@ function renderTasks(){
       b.querySelector(".nm").textContent=t.name;
       if(+t.min){
         const mn=document.createElement("span");
-        mn.className="mn"; mn.textContent=(+t.min)+"分";
+        mn.className="mn"; mn.textContent=(+t.min)+"分"+(t.minPlus?"以上":"");
         b.querySelector(".nm").appendChild(mn);
       }
       let hasRest=false;
@@ -3097,7 +3098,9 @@ function minBar(cat, tgt){
   const head=document.createElement("div");
   head.className="mbNum";
   const big=document.createElement("b"); big.textContent=now();
-  const unit=document.createElement("span"); unit.textContent="分 / 目安 "+tgt+"分";
+  const plus=visibleTasks().some(t=>t.cat===cat.id && t.minPlus);
+  const unit=document.createElement("span");
+  unit.textContent="分 / 目安 "+tgt+"分"+(plus?"以上":"");
   head.append(big, unit);
 
   const rng=document.createElement("input");
