@@ -210,10 +210,10 @@ button{background:none;border:0;cursor:pointer}
 }
 
 /* 枠の下のバー */
-.mbar{margin:10px 0 4px}
+.mbar{margin:-2px 0 9px}
 .mbTog{
-  width:100%;padding:11px;border-radius:999px;background:var(--card);
-  font-size:12.5px;font-weight:700;color:#8E8C88;
+  width:100%;padding:9px;border-radius:999px;background:var(--card);
+  font-size:12px;font-weight:700;color:#A8A6A1;
 }
 .mbar[data-open="1"] .mbTog{background:var(--dark);color:#fff}
 .mbPane{display:none;padding:14px 14px 10px;margin-top:8px;border-radius:18px;background:var(--card)}
@@ -1249,7 +1249,7 @@ const DEFAULT_TASKS = [
    上の一覧を直したときは、この数字を1つ増やすこと。
    （時刻で比べていたが、端末で★を付け直すなどすると、その時刻が
      判定の時刻を追い越して入れ替えが届かなくなるのでやめた） */
-const TASKS_REV = 61;
+const TASKS_REV = 62;
 
 const KEY = "dailyreps.v2";
 const REMOTE = "data/state.json";   // Artifact 版の保存先
@@ -2029,16 +2029,16 @@ function toggle(id, src){
 const minOf = id => +((state.tasks.find(t=>t.id===id)||{}).min) || 0;
 
 /* 枠の目安（その日に出るタスクの分の合計）と、実際にできた分 */
-const catTarget = cat => visibleTasks().filter(t=>t.cat===cat)
-                          .reduce((n,t)=>n+(+t.min||0), 0);
-const catDone   = (d,cat) => ((state.meta.mins[d]||{})[cat]||{}).v || 0;
-function setCatDone(d, cat, v){
+/* その日にそのタスクで何分やったか。鍵はタスクの id。
+   枠ごとではなくタスクごとに持つ。入れ物（meta.mins）の形は変えていない。 */
+const doneMin = (d,id) => ((state.meta.mins[d]||{})[id]||{}).v || 0;
+function setDoneMin(d, id, v){
   v = Math.max(0, Math.min(180, Math.round(v)));
   const day = state.meta.mins[d] || (state.meta.mins[d] = {});
-  day[cat] = {v, u: Date.now()};
+  day[id] = {v, u: Date.now()};
   save();
 }
-/* どの枠のバーを開いているか。画面を描き直しても開いたままにする */
+/* どのタスクのバーを開いているか。画面を描き直しても開いたままにする */
 const openBars = new Set();
 /* 残りの重さ順。先に手を付けてほしいものを上に置く */
 const ORDER = ["lesson25","prep5","lrev","shunkan","atsuhyo","pronlearn","dist1","undsh"];
@@ -2373,12 +2373,9 @@ function renderTasks(){
           }
         : ()=>toggle(t.id,b);
       el.appendChild(b);
+      el.appendChild(minBar(t));   /* タスク1つにつきバー1本 */
       drew++;
     }
-
-    /* 目安のあるカテゴリだけ、下にバーを出す */
-    const tgt = list.reduce((n,t)=>n+(+t.min||0), 0);
-    if(tgt) el.appendChild(minBar(cat, tgt));
   }
 
   if(!drew && doneCount){
@@ -3085,22 +3082,22 @@ function paintNote(el, note){
 }
 
 
-/* 枠の下に出す「何分できた？」のバー。
+/* タスクの下に出す「何分できた？」のバー。
    ふだんはボタンだけ。押すと開く。開いた状態は openBars が覚えていて、
    チェックを付けて描き直されても閉じない。 */
-function minBar(cat, tgt){
+function minBar(t){
   const wrap=document.createElement("div");
   wrap.className="mbar";
-  const open=openBars.has(cat.id);
-  wrap.dataset.open = open ? "1" : "0";
+  wrap.dataset.open = openBars.has(t.id) ? "1" : "0";
+
+  const tgt = +t.min || 0;
+  const now = ()=>doneMin(sel, t.id);
+  const isOpen = ()=> wrap.dataset.open==="1";
+  const label  = ()=> isOpen() ? "閉じる"
+                    : (now() ? now()+"分 できた" : "何分できた？");
 
   const btn=document.createElement("button");
   btn.type="button"; btn.className="mbTog";
-  const now=()=>catDone(sel, cat.id);
-  const label=()=> open2()
-      ? "閉じる"
-      : (now() ? now()+"分 できた" : "何分できた？");
-  const open2=()=> wrap.dataset.open==="1";
   btn.textContent=label();
   wrap.appendChild(btn);
 
@@ -3109,39 +3106,37 @@ function minBar(cat, tgt){
   const head=document.createElement("div");
   head.className="mbNum";
   const big=document.createElement("b"); big.textContent=now();
-  const plus=visibleTasks().some(t=>t.cat===cat.id && t.minPlus);
   const unit=document.createElement("span");
-  unit.textContent="分 / 目安 "+tgt+"分"+(plus?"以上":"");
+  unit.textContent = tgt ? ("分 / 目安 "+tgt+"分"+(t.minPlus?"以上":"")) : "分";
   head.append(big, unit);
 
   const rng=document.createElement("input");
   rng.type="range"; rng.min="0"; rng.max="180"; rng.step="5";
   rng.value=String(now());
-  rng.setAttribute("aria-label", cat.name+" でできた分");
+  rng.setAttribute("aria-label", t.name+" でできた分");
 
   const ticks=document.createElement("div");
   ticks.className="mbTicks";
   [0,30,60,90,120,150,180].forEach(v=>{
-    const t=document.createElement("span"); t.textContent=v; ticks.appendChild(t);
+    const sp=document.createElement("span"); sp.textContent=v; ticks.appendChild(sp);
   });
 
   /* 動かしている間は数字だけ変える。離したときに1回だけ保存する。
      毎回保存すると、指を動かすたびに書き込みと同期が走って重い。 */
   rng.addEventListener("input", ()=>{ big.textContent=rng.value; });
-  const commit=()=>{
-    setCatDone(sel, cat.id, +rng.value);
+  rng.addEventListener("change", ()=>{
+    setDoneMin(sel, t.id, +rng.value);
     big.textContent=rng.value;
     btn.textContent=label();
-  };
-  rng.addEventListener("change", commit);
+  });
 
   pane.append(head, rng, ticks);
   wrap.appendChild(pane);
 
   btn.onclick=()=>{
-    const to = wrap.dataset.open==="1" ? "0" : "1";
+    const to = isOpen() ? "0" : "1";
     wrap.dataset.open=to;
-    if(to==="1") openBars.add(cat.id); else openBars.delete(cat.id);
+    if(to==="1") openBars.add(t.id); else openBars.delete(t.id);
     btn.textContent=label();
   };
   return wrap;
