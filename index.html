@@ -211,6 +211,10 @@ button{background:none;border:0;cursor:pointer}
 
 /* 枠の下のバー */
 .mbar{margin:-2px 0 9px}
+
+/* 次にやるものを指す矢印。タスクとタスクのあいだに立てる */
+.arw{display:flex;justify-content:center;color:#CFCDC8;margin:-4px 0 4px;pointer-events:none}
+.arw svg{width:15px;height:24px;display:block}
 .mbTog{
   width:100%;padding:9px;border-radius:999px;background:var(--card);
   font-size:12px;font-weight:700;color:#A8A6A1;
@@ -1253,7 +1257,7 @@ const DEFAULT_TASKS = [
    上の一覧を直したときは、この数字を1つ増やすこと。
    （時刻で比べていたが、端末で★を付け直すなどすると、その時刻が
      判定の時刻を追い越して入れ替えが届かなくなるのでやめた） */
-const TASKS_REV = 67;
+const TASKS_REV = 68;
 
 const KEY = "dailyreps.v2";
 const REMOTE = "data/state.json";   // Artifact 版の保存先
@@ -2321,6 +2325,15 @@ function renderTasks(){
     el.appendChild(w);
   }
 
+  /* 矢印は「次にこれ」を指す。枠をまたいで続くので、
+     画面に出るタスクの総数を先に数えておき、最後の1つには付けない。 */
+  const visOf = cat => {
+    const l = shown.filter(t=>t.cat===cat.id);
+    return showDone ? l : l.filter(t=>!done.includes(t.id));
+  };
+  const totalVis = CATS.reduce((n,c)=>n+visOf(c).length, 0);
+  let seq=0;
+
   let drew=0;
   for(const cat of CATS){
     const list=shown.filter(t=>t.cat===cat.id);
@@ -2378,6 +2391,7 @@ function renderTasks(){
         : ()=>toggle(t.id,b);
       el.appendChild(b);
       el.appendChild(minBar(t));   /* タスク1つにつきバー1本 */
+      if(++seq < totalVis) el.appendChild(nextArrow());
       drew++;
     }
   }
@@ -3144,6 +3158,16 @@ function minBar(t){
     btn.textContent=label();
   };
   return wrap;
+}
+
+/* 次にやるものを指す矢印。飾りなので読み上げからは外す。 */
+function nextArrow(){
+  const a=document.createElement("div");
+  a.className="arw"; a.setAttribute("aria-hidden","true");
+  a.innerHTML='<svg viewBox="0 0 16 26" fill="none" stroke="currentColor" '
+            + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
+            + '<path d="M8 3v16"/><path d="M3.6 14.6 8 19.4l4.4-4.8"/></svg>';
+  return a;
 }
 
 /* ---- 編集 ---- */
