@@ -212,9 +212,21 @@ button{background:none;border:0;cursor:pointer}
 /* 枠の下のバー */
 .mbar{margin:-2px 0 9px}
 
-/* 次にやるものを指す矢印。タスクとタスクのあいだに立てる */
-.arw{display:flex;justify-content:flex-start;padding-left:22px;color:#CFCDC8;margin:-4px 0 4px;pointer-events:none}
-.arw svg{width:15px;height:24px;display:block}
+/* 「次はこれ」の鉤。タスクとバーの塊の左の余白を縦に通り、
+   下で右に曲がって次のカードを指す。カードの中には入らない。 */
+.step{position:relative}
+.step[data-next="1"]::before,
+.step[data-next="1"]::after{content:"";position:absolute;pointer-events:none;border-color:#CCCAC5}
+.step[data-next="1"]::before{
+  left:-12px;top:16px;bottom:9px;width:12px;
+  border-left:1.7px solid;border-bottom:1.7px solid;
+  border-bottom-left-radius:11px;
+}
+.step[data-next="1"]::after{
+  left:-2px;bottom:5.5px;width:7px;height:7px;
+  border-right:1.7px solid;border-bottom:1.7px solid;
+  transform:rotate(-45deg);
+}
 .mbTog{
   width:100%;padding:9px;border-radius:999px;background:var(--card);
   font-size:12px;font-weight:700;color:#A8A6A1;
@@ -2391,9 +2403,14 @@ function renderTasks(){
             }
           }
         : ()=>toggle(t.id,b);
-      el.appendChild(b);
-      el.appendChild(minBar(t));   /* タスク1つにつきバー1本 */
-      if(++seq < totalVis) el.appendChild(nextArrow());
+      /* タスクとバーをひと塊にして、その左の余白に「次はこれ」の鉤を描く。
+         塊の高さいっぱいに伸びるので、控えが開いていても次まで届く。 */
+      const step=document.createElement("div");
+      step.className="step";
+      step.appendChild(b);
+      step.appendChild(minBar(t));
+      if(++seq < totalVis) step.dataset.next="1";
+      el.appendChild(step);
       drew++;
     }
   }
@@ -3160,16 +3177,6 @@ function minBar(t){
     btn.textContent=label();
   };
   return wrap;
-}
-
-/* 次にやるものを指す矢印。飾りなので読み上げからは外す。 */
-function nextArrow(){
-  const a=document.createElement("div");
-  a.className="arw"; a.setAttribute("aria-hidden","true");
-  a.innerHTML='<svg viewBox="0 0 16 26" fill="none" stroke="currentColor" '
-            + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'
-            + '<path d="M8 3v16"/><path d="M3.6 14.6 8 19.4l4.4-4.8"/></svg>';
-  return a;
 }
 
 /* ---- 編集 ---- */
