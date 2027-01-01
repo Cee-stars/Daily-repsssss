@@ -2092,7 +2092,7 @@ const unitOf = t => (+t.page) ? "ページ" : "分";
 const tgtOf  = t => (+t.page) ? (+t.page) : (+t.min || 0);
 function minLabel(t){
   const v = doneMin(sel, t.id), g = tgtOf(t), U = unitOf(t);
-  const l = v ? String(v) : "?";
+  const l = String(v);          /* 入れていないときは 0。? はやめた */
   return g ? (l+"/"+g+U+(t.minPlus?"以上":"")) : (l+U);
 }
 
