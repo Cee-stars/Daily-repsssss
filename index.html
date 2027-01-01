@@ -218,7 +218,9 @@ button{background:none;border:0;cursor:pointer}
 .step,.cat{position:relative}
 .step{padding-left:30px;margin-bottom:9px}
 .step[data-link="1"]::before{
-  content:"";position:absolute;left:9px;top:30px;bottom:-10px;width:1.5px;
+  /* 上の丸の下端（20+12=32px）から、次の丸の上端（この塊の下端から
+     あいだの 9px ＋ 次の丸の top 20px ＝ 29px 下）まで。実測して合わせた。 */
+  content:"";position:absolute;left:9px;top:32px;bottom:-29px;width:1.5px;
   background:#CBC9C3;pointer-events:none;
 }
 #tasks > .cat:not(:first-child)::before{
