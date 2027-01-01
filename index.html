@@ -212,21 +212,27 @@ button{background:none;border:0;cursor:pointer}
 /* 枠の下のバー */
 .mbar{margin:-2px 0 9px}
 
-/* 「次はこれ」の鉤。タスクとバーの塊の左の余白を縦に通り、
-   下で右に曲がって次のカードを指す。カードの中には入らない。 */
-.step{position:relative}
-.step[data-next="1"]::before,
-.step[data-next="1"]::after{content:"";position:absolute;pointer-events:none;border-color:#CCCAC5}
-.step[data-next="1"]::before{
-  left:-12px;top:18px;bottom:-5px;width:12px;
-  border-left:1.7px solid;border-bottom:1.7px solid;
-  border-bottom-left-radius:11px;
+/* 上から下へ1本につながった道すじ。左に線を通し、タスクごとに丸を置く。
+   枠の見出しのところでも線が切れないように、見出しにも同じ線を引く。 */
+.step,.cat{position:relative}
+.step{padding-left:30px}
+.step::before,.cat::before{
+  content:"";position:absolute;width:1.5px;background:#E4E2DC;pointer-events:none;
 }
-.step[data-next="1"]::after{
-  left:-1px;bottom:-9px;width:7px;height:7px;
-  border-right:1.7px solid;border-bottom:1.7px solid;
-  transform:rotate(-45deg);
+/* .step は左端から、.cat は margin-left:30px ぶん右にいるので戻す。
+   上下は、あいだの余白（バーの下 9px、見出しの上下）ぶん伸ばして線を切らさない。 */
+.step::before{left:9px;top:0;bottom:-9px}
+.cat::before{left:-21px;top:-16px;bottom:-8px}
+/* いちばん上と下は、線を丸のところで止める */
+#tasks > :first-child::before{top:14px}
+#tasks > :last-child::before{bottom:auto;height:27px}
+/* タスクごとの丸。終わったものは枠の色で塗る */
+.step::after{
+  content:"";position:absolute;left:4px;top:21px;
+  width:12px;height:12px;border-radius:50%;box-sizing:border-box;
+  background:var(--card);border:1.8px solid #D6D4CE;pointer-events:none;
 }
+.step[data-done="1"]::after{background:var(--c,#D6D4CE);border-color:var(--c,#D6D4CE)}
 .mbTog{
   width:100%;padding:9px;border-radius:999px;background:var(--card);
   font-size:12px;font-weight:700;color:#A8A6A1;
@@ -257,7 +263,7 @@ button{background:none;border:0;cursor:pointer}
 .mbTicks{display:flex;justify-content:space-between;margin-top:2px}
 .mbTicks span{font-size:10px;font-weight:600;color:#C9C7C2}
 
-.cat{margin:16px 0 8px;display:flex;align-items:center;gap:9px}
+.cat{margin:16px 0 8px 30px;display:flex;align-items:center;gap:9px}
 .cat i{width:8px;height:8px;border-radius:50%;background:var(--c);font-style:normal}
 .cat h2{margin:0;font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.1em;color:#A5A39E}
 .cat span{font-family:var(--ui);font-size:11px;font-weight:600;color:#BDBBB6;margin-left:auto}
@@ -2347,10 +2353,6 @@ function renderTasks(){
     const l = shown.filter(t=>t.cat===cat.id);
     return showDone ? l : l.filter(t=>!done.includes(t.id));
   };
-  /* 鉤を出すつなぎ目。ここに書いた組だけに出る。増やすならここに足す。 */
-  const FLOW = [["shunkan","shunei"]];
-  const flowIds = [].concat.apply([], CATS.map(visOf)).map(t=>t.id);
-  let seq=0;
 
   let drew=0;
   for(const cat of CATS){
@@ -2409,14 +2411,14 @@ function renderTasks(){
             }
           }
         : ()=>toggle(t.id,b);
-      /* タスクとバーをひと塊にして、その左の余白に「次はこれ」の鉤を描く。
-         塊の高さいっぱいに伸びるので、控えが開いていても次まで届く。 */
+      /* タスクとバーをひと塊にする。左の余白に線と丸を描いて、
+         上から下へ1本につながった道すじに見せる。 */
       const step=document.createElement("div");
       step.className="step";
       step.appendChild(b);
       step.appendChild(minBar(t));
-      if(FLOW.some(p => p[0]===t.id && flowIds[seq+1]===p[1])) step.dataset.next="1";
-      seq++;
+      step.style.setProperty("--c", cat.c);
+      if(d) step.dataset.done="1";
       el.appendChild(step);
       drew++;
     }
