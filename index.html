@@ -233,6 +233,16 @@ button{background:none;border:0;cursor:pointer}
   background:var(--card);border:1.8px solid #D6D4CE;pointer-events:none;
 }
 .step[data-done="1"]::after{background:var(--c,#D6D4CE);border-color:var(--c,#D6D4CE)}
+
+/* いまここ。丸を二重にして、カードにも薄く色を敷く。
+   チェックすると次のタスクへ移る。 */
+.step[data-now="1"]::after{
+  width:15px;height:15px;left:2.5px;top:19px;
+  background:var(--c,#D6D4CE);border-color:var(--c,#D6D4CE);
+  box-shadow:inset 0 0 0 3px var(--card);
+}
+.step[data-now="1"] > .task{background:var(--soft,var(--card))}
+.step[data-now="1"] > .mbar > .mbTog{background:var(--soft,var(--card))}
 .mbTog{
   width:100%;padding:9px;border-radius:999px;background:var(--card);
   font-size:12px;font-weight:700;color:#A8A6A1;
@@ -2354,6 +2364,7 @@ function renderTasks(){
     return showDone ? l : l.filter(t=>!done.includes(t.id));
   };
 
+  let markedNow=false;
   let drew=0;
   for(const cat of CATS){
     const list=shown.filter(t=>t.cat===cat.id);
@@ -2418,7 +2429,11 @@ function renderTasks(){
       step.appendChild(b);
       step.appendChild(minBar(t));
       step.style.setProperty("--c", cat.c);
+      step.style.setProperty("--soft", cat.soft);
       if(d) step.dataset.done="1";
+      /* まだ終わっていないものの先頭が「いまここ」。
+         チェックすると、その印が次へ移る。 */
+      else if(!markedNow){ step.dataset.now="1"; markedNow=true; }
       el.appendChild(step);
       drew++;
     }
