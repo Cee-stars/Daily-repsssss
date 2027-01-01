@@ -218,12 +218,12 @@ button{background:none;border:0;cursor:pointer}
 .step[data-next="1"]::before,
 .step[data-next="1"]::after{content:"";position:absolute;pointer-events:none;border-color:#CCCAC5}
 .step[data-next="1"]::before{
-  left:-12px;top:16px;bottom:9px;width:12px;
+  left:-12px;top:18px;bottom:-5px;width:12px;
   border-left:1.7px solid;border-bottom:1.7px solid;
   border-bottom-left-radius:11px;
 }
 .step[data-next="1"]::after{
-  left:-2px;bottom:5.5px;width:7px;height:7px;
+  left:-1px;bottom:-9px;width:7px;height:7px;
   border-right:1.7px solid;border-bottom:1.7px solid;
   transform:rotate(-45deg);
 }
@@ -2345,7 +2345,9 @@ function renderTasks(){
     const l = shown.filter(t=>t.cat===cat.id);
     return showDone ? l : l.filter(t=>!done.includes(t.id));
   };
-  const totalVis = CATS.reduce((n,c)=>n+visOf(c).length, 0);
+  /* 鉤を出すつなぎ目。ここに書いた組だけに出る。増やすならここに足す。 */
+  const FLOW = [["shunkan","shunei"]];
+  const flowIds = [].concat.apply([], CATS.map(visOf)).map(t=>t.id);
   let seq=0;
 
   let drew=0;
@@ -2409,7 +2411,8 @@ function renderTasks(){
       step.className="step";
       step.appendChild(b);
       step.appendChild(minBar(t));
-      if(++seq < totalVis) step.dataset.next="1";
+      if(FLOW.some(p => p[0]===t.id && flowIds[seq+1]===p[1])) step.dataset.next="1";
+      seq++;
       el.appendChild(step);
       drew++;
     }
