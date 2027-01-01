@@ -1202,8 +1202,9 @@ const CATS = [
   {id:"vocab",      name:"VOCABULARY",    jp:"語彙力",      c:"#747474", soft:"#EEEEEE", mark:"#D1D1D1"},
   {id:"grammar",    name:"GRAMMAR",       jp:"文法",        c:"#319751", soft:"#E3F3E8", mark:"#B6E0C3"},
   {id:"reading",    name:"READING",       jp:"リーディング", c:"#F0357E", soft:"#FFEBF3", mark:"#FBC8DB"},
-  {id:"listening",  name:"LISTENING",     jp:"リスニング",  c:"#00A9E0", soft:"#E6F6FD", mark:"#BEE6F7"},
-  {id:"pron",       name:"PRONUNCIATION", jp:"発音",        c:"#D63150", soft:"#FFE6EB", mark:"#FBC4CF"},
+  /* 使っているタスクが無いので画面には出ない。上の pron が LISTENING を名乗っている */
+  {id:"listening",  name:"LISTENING(旧)", jp:"リスニング(旧)", c:"#00A9E0", soft:"#E6F6FD", mark:"#BEE6F7"},
+  {id:"pron",       name:"LISTENING",     jp:"リスニング",   c:"#D63150", soft:"#FFE6EB", mark:"#FBC4CF"},
   {id:"speaking",   name:"SPEAKING",      jp:"スピーキング", c:"#FF7A18", soft:"#FFF3E8", mark:"#FFD9BA"},
   /* 指定に無い枠。いま使っているタスクは無いので画面には出ないが、
      定義を消すと過去の記録が読めなくなるので末尾に残す */
@@ -1235,12 +1236,14 @@ const DEFAULT_TASKS = [
      レッスンなし日の値にそろえてある（★あり）。 */
   {id:"pronlearn", cat:"pron", name:"発音学習", core:false, dayType:"both", min:40, note:"Atsueigo"},
 
-  {id:"shunkan", cat:"grammar", name:"GrammarSchool", core:false, dayType:"both", min:30, note:""},
+  {id:"shunkan", cat:"grammar", name:"GrammarSchool (文法)", core:false, dayType:"both", min:30, note:""},
 
-  {id:"shunei", cat:"grammar", name:"瞬間英作文", core:false, dayType:"both", reps:2, note:""},
+  {id:"shunei", cat:"grammar", name:"シャンチー 瞬間英作文", core:false, dayType:"both", reps:2, note:""},
 
-  {id:"atsuhyo", cat:"grammar", name:"文法", core:false, dayType:"both", min:60, minPlus:true, note:""},
+  {id:"atsuhyo", cat:"grammar", name:"イマージョンラーニング", core:false, dayType:"both", min:60, minPlus:true, note:""},
 
+
+  {id:"wednes", cat:"pron", name:"Wednesday １話完璧に！", core:false, dayType:"both", page:1, note:""},
 
   {id:"undsh", cat:"pron", name:"サイトラシャドーイング", core:false, dayType:"both",
    min:20, note:"結論から言うと、シャドーイングのあとに「テキストなしで聞いて、意味だけで理解できるか確かめる」段階と「自分の言葉で再現する」段階を足すのがいいです。今の悩み（英語は聞き取れるのに意味が浮かばない）は、音と意味の結びつきがまだ自動になっていない状態です。シャドーイングは音に集中しやすく、意味が置き去りになりやすいので、その穴を埋める練習が必要です。\nおすすめの流れ（同じ素材で）\n\n1. サイトラ：意味を固める\n2. 音声とスクリプトの照合\n　1. スクリプトを見ないで2回聞き、だいたいの内容をつかみます。\n　2. 次にスクリプトを見ながら1文ずつ止めて聞き、文字どおりに発音されていない所に印を付けます。\n　　• 消える音 → ／（例：nex／t day）\n　　• つながる所 → ‿（例：pick‿it‿up）\n　　• 弱く短い所 → ○で囲む（例：(to)、(and)）\n　3. 印を付けた所は、実際に聞こえた音をカタカナか発音記号でメモします。例：going to →「ガナ」\n3. 精聴・音読\n　1. 1文聞いたら止めて、すぐ同じように言います（リピーティング）。\n　2. 印を付けた所は特に、音声と同じに聞こえるまで何度も言います。\n　3. 自分の声をスマホで録音して、音声と聞き比べるのが効果的です。\n4. シャドーイング（音）：音とリズムを真似る\n5. コンテンツ・シャドーイング：音ではなく「意味」を感じながらシャドーイングする。言いながら場面や映像を頭に浮かべます。ここが一番効くはずです。\n6. ブラインドリスニング：テキストなしで聞き、日本語を通さずに理解できるか確かめる。止まった箇所だけテキストで確認します。\n7. リテリング：聞いた内容を英語で2〜3文に要約して口に出す。意味を自分のものにしないとできない練習です。\n\n効果を上げるコツ\n\n* 同じ素材を数日あけて繰り返す：1日で終わらせず、3日後と1週間後にもう一度聞いて、一発で意味が浮かぶか確かめます。これで意味の結びつきが自動化されます。\n* 少し簡単な素材も混ぜる：知っている単語ばかりの英語を大量に聞くと、「聞いた瞬間にわかる」感覚が育ちます。\n\n特に3と5を足すだけでも、「わかるけど意味がわからない」状態はかなり減っていくはずです。"},
@@ -1259,7 +1262,6 @@ const DEFAULT_TASKS = [
 
   {id:"lrev", cat:"speaking", name:"レッスン復習", core:false, dayType:"lesson", note:""},
 
-  {id:"onebun", cat:"speaking", name:"自分の１文 → 瞬間英作文 → オンライン英会話", core:false, dayType:"both", note:"【1】瞬間英作文（3分）\n・日本語だけ見て、3秒以内に英語で言う\n・直近3日分＋言えなかった文\n・出なければ答えを見て声に出し、次の日もう一度\n\n【2】今日の1文を作る（6分）\n①日本語を1つ書く（愚痴でOK）\n②動詞に線を引いて、その数だけ分ける\n③「誰が」か「何が」を付ける\n④時制を決める（今回の話＝過去形／いつもの話＝現在形）\n⑤1文ずつ英語にする（訳しにくい言葉は簡単な日本語に）\n⑥つないで声に出す（and / but / because / so / when）\n\n【3】問題に足す（1分）\n・英語が合っているか確認してから足す\n・短い文 → つないだ文の順で「日本語 → 英語」\n\n【減らすルール】\n・3日続けてすぐ言えた文 → 週1回\n・週1回を4回続けて言えた文 → 終わり\n\n【使う】\n・英会話で、つないだ文を1回言ってみる"},
 
 
 ];
@@ -1271,7 +1273,7 @@ const DEFAULT_TASKS = [
    上の一覧を直したときは、この数字を1つ増やすこと。
    （時刻で比べていたが、端末で★を付け直すなどすると、その時刻が
      判定の時刻を追い越して入れ替えが届かなくなるのでやめた） */
-const TASKS_REV = 69;
+const TASKS_REV = 70;
 
 const KEY = "dailyreps.v2";
 const REMOTE = "data/state.json";   // Artifact 版の保存先
@@ -2063,7 +2065,7 @@ function setDoneMin(d, id, v){
 /* どのタスクのバーを開いているか。画面を描き直しても開いたままにする */
 const openBars = new Set();
 /* 残りの重さ順。先に手を付けてほしいものを上に置く */
-const ORDER = ["lesson25","prep5","lrev","onebun","shunkan","shunei","atsuhyo","pronlearn","dist1","keepduo","undsh"];
+const ORDER = ["lesson25","prep5","lrev","shunkan","shunei","atsuhyo","pronlearn","dist1","keepduo","wednes","undsh"];
 
 function nameOf(id){
   const t = state.tasks.find(x=>x.id===id);
@@ -2379,9 +2381,11 @@ function renderTasks(){
       b.innerHTML='<span class="box">&#10003;</span><span class="tx"><span class="nm"></span>'+
         (t.note?'<span class="nt"></span>':'')+'</span>'+(t.core?'<span class="star">&#9733;</span>':'');
       b.querySelector(".nm").textContent=t.name;
-      if(+t.min){
+      if(+t.min || +t.page){
         const mn=document.createElement("span");
-        mn.className="mn"; mn.textContent=(+t.min)+"分"+(t.minPlus?"以上":"");
+        mn.className="mn";
+        mn.textContent = (+t.page) ? (+t.page)+"ページ"
+                                   : (+t.min)+"分"+(t.minPlus?"以上":"");
         b.querySelector(".nm").appendChild(mn);
       }
       let hasRest=false;
@@ -3130,11 +3134,13 @@ function minBar(t){
   wrap.className="mbar";
   wrap.dataset.open = openBars.has(t.id) ? "1" : "0";
 
-  const tgt = +t.min || 0;
+  const byPage = !!(+t.page);            /* 分ではなくページで数えるタスク */
+  const U   = byPage ? "ページ" : "分";
+  const tgt = byPage ? (+t.page) : (+t.min || 0);
   const now = ()=>doneMin(sel, t.id);
   const isOpen = ()=> wrap.dataset.open==="1";
   const label  = ()=> isOpen() ? "閉じる"
-                    : (now() ? now()+"分 できた" : "何分できた？");
+                    : (now() ? now()+U+" できた" : "何"+U+"できた？");
 
   const btn=document.createElement("button");
   btn.type="button"; btn.className="mbTog";
@@ -3147,17 +3153,19 @@ function minBar(t){
   head.className="mbNum";
   const big=document.createElement("b"); big.textContent=now();
   const unit=document.createElement("span");
-  unit.textContent = tgt ? ("分 / 目安 "+tgt+"分"+(t.minPlus?"以上":"")) : "分";
+  unit.textContent = tgt ? (U+" / 目安 "+tgt+U+(t.minPlus?"以上":"")) : U;
   head.append(big, unit);
 
   const rng=document.createElement("input");
-  rng.type="range"; rng.min="0"; rng.max="180"; rng.step="5";
+  rng.type="range"; rng.min="0";
+  rng.max  = byPage ? "10" : "180";      /* ページは 0〜10、分は 0〜180 */
+  rng.step = byPage ? "1"  : "5";
   rng.value=String(now());
-  rng.setAttribute("aria-label", t.name+" でできた分");
+  rng.setAttribute("aria-label", t.name+" でできた"+U);
 
   const ticks=document.createElement("div");
   ticks.className="mbTicks";
-  [0,30,60,90,120,150,180].forEach(v=>{
+  (byPage ? [0,2,4,6,8,10] : [0,30,60,90,120,150,180]).forEach(v=>{
     const sp=document.createElement("span"); sp.textContent=v; ticks.appendChild(sp);
   });
 
