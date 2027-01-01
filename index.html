@@ -209,69 +209,35 @@ button{background:none;border:0;cursor:pointer}
   font-size:12.5px;font-weight:700;white-space:nowrap;
 }
 
-/* 枠の下のバー */
-.mbar{margin:-2px 0 9px}
+/* 目盛り。いまは小さい画面だけで使う */
+.mbTicks{display:flex;justify-content:space-between;margin-top:2px}
+.mbTicks span{font-size:10px;font-weight:600;color:#C9C7C2}
 
-/* 上から下へ1本につながった道すじ。左に線を通し、タスクごとに丸を置く。
-   枠の見出しのところでも線が切れないように、見出しにも同じ線を引く。 */
+/* タスクごとに丸を置く。線でつなぐのは LINK に書いた組だけ。
+   枠の区切りは横の点線。 */
 .step,.cat{position:relative}
-.step{padding-left:30px}
-.step::before,.cat::before{
-  content:"";position:absolute;width:1.5px;background:#E4E2DC;pointer-events:none;
+.step{padding-left:30px;margin-bottom:9px}
+.step[data-link="1"]::before{
+  content:"";position:absolute;left:9px;top:30px;bottom:-10px;width:1.5px;
+  background:#CBC9C3;pointer-events:none;
 }
-/* .step は左端から、.cat は margin-left:30px ぶん右にいるので戻す。
-   上下は、あいだの余白（バーの下 9px、見出しの上下）ぶん伸ばして線を切らさない。 */
-.step::before{left:9px;top:0;bottom:-9px}
-.cat::before{left:-21px;top:-16px;bottom:-8px}
-/* いちばん上と下は、線を丸のところで止める */
-#tasks > :first-child::before{top:14px}
-#tasks > :last-child::before{bottom:auto;height:27px}
-/* タスクごとの丸。終わったものは枠の色で塗る */
+#tasks > .cat:not(:first-child)::before{
+  content:"";position:absolute;left:-30px;right:0;top:-10px;
+  border-top:1.5px dashed #DCDAD4;pointer-events:none;
+}
+/* 丸。まだ＝白、いまここ＝二重丸、終わった＝枠の色で塗る */
 .step::after{
-  content:"";position:absolute;left:4px;top:21px;
+  content:"";position:absolute;left:4px;top:20px;
   width:12px;height:12px;border-radius:50%;box-sizing:border-box;
   background:var(--card);border:1.8px solid #D6D4CE;pointer-events:none;
 }
 .step[data-done="1"]::after{background:var(--c,#D6D4CE);border-color:var(--c,#D6D4CE)}
-
-/* いまここ。丸を二重にして、カードにも薄く色を敷く。
-   チェックすると次のタスクへ移る。 */
 .step[data-now="1"]::after{
   width:15px;height:15px;left:2.5px;top:19px;
   background:var(--c,#D6D4CE);border-color:var(--c,#D6D4CE);
   box-shadow:inset 0 0 0 3px var(--card);
 }
 .step[data-now="1"] > .task{background:var(--soft,var(--card))}
-.step[data-now="1"] > .mbar > .mbTog{background:var(--soft,var(--card))}
-.mbTog{
-  width:100%;padding:9px;border-radius:999px;background:var(--card);
-  font-size:12px;font-weight:700;color:#A8A6A1;
-}
-.mbar[data-open="1"] .mbTog{background:var(--dark);color:#fff}
-.mbPane{display:none;padding:14px 14px 10px;margin-top:8px;border-radius:18px;background:var(--card)}
-.mbar[data-open="1"] .mbPane{display:block}
-.mbNum{display:flex;align-items:baseline;gap:6px;margin-bottom:10px}
-.mbNum b{font-size:26px;font-weight:800;letter-spacing:-.02em}
-.mbNum span{font-size:12px;font-weight:600;color:#A8A6A1}
-.mbPane input[type="range"]{
-  -webkit-appearance:none;appearance:none;width:100%;height:26px;
-  background:none;display:block;margin:0;
-}
-.mbPane input[type="range"]::-webkit-slider-runnable-track{
-  height:6px;border-radius:999px;background:var(--lv-lo);
-}
-.mbPane input[type="range"]::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;
-  width:26px;height:26px;margin-top:-10px;border-radius:50%;
-  background:var(--dark);border:3px solid #fff;
-  box-shadow:0 1px 6px rgba(17,17,17,.3);cursor:grab;
-}
-.mbPane input[type="range"]::-moz-range-track{height:6px;border-radius:999px;background:var(--lv-lo)}
-.mbPane input[type="range"]::-moz-range-thumb{
-  width:20px;height:20px;border-radius:50%;background:var(--dark);border:3px solid #fff;
-}
-.mbTicks{display:flex;justify-content:space-between;margin-top:2px}
-.mbTicks span{font-size:10px;font-weight:600;color:#C9C7C2}
 
 .cat{margin:16px 0 8px 30px;display:flex;align-items:center;gap:9px}
 .cat i{width:8px;height:8px;border-radius:50%;background:var(--c);font-style:normal}
@@ -301,6 +267,15 @@ button{background:none;border:0;cursor:pointer}
 .task[data-done="1"] .nm{color:#B5B2AD}
 .task .tx{flex:1;min-width:0}
 .task .nm{display:block;font-size:14.5px;font-weight:700;line-height:1.4;letter-spacing:-.01em}
+.task .tmbox{
+  order:3;flex:0 0 auto;margin-left:auto;padding:5px 10px;border-radius:999px;
+  background:var(--lv-lo);color:#8E8C88;font-size:11.5px;font-weight:700;
+  white-space:nowrap;cursor:pointer;
+}
+.task[data-done="1"] .tmbox{opacity:.55}
+.task .star{order:4}
+.task .box{order:5}
+
 .task .nm .mn{
   display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;
   background:var(--lv-lo);color:#8E8C88;font-size:11px;font-weight:700;
@@ -449,6 +424,28 @@ body[data-hinted="1"] .task .more{display:none}
 .winSheet .wClose{
   width:100%;margin-top:18px;padding:14px;border-radius:999px;
   background:rgba(255,255,255,.55);font-size:14px;font-weight:700;color:#14100A;
+}
+
+.minSheet{align-items:center;justify-content:center;padding:20px}
+.minSheet .inner{
+  width:100%;max-width:340px;border-radius:26px;background:var(--card);
+  padding:20px 18px 16px;max-height:none;
+}
+.minSheet .smName{font-size:15px;font-weight:800;line-height:1.4;margin-bottom:12px}
+.minSheet .smNum{display:flex;align-items:baseline;gap:6px;margin-bottom:12px}
+.minSheet .smNum b{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.minSheet .smNum span{font-size:12px;font-weight:600;color:#A8A6A1}
+.minSheet input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;display:block;margin:0;
+}
+.minSheet input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:999px;background:var(--lv-lo)}
+.minSheet input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;
+  background:var(--dark);border:3px solid #fff;box-shadow:0 1px 6px rgba(17,17,17,.3);
+}
+.minSheet .smDone{
+  width:100%;margin-top:14px;padding:13px;border-radius:999px;
+  background:var(--dark);color:#fff;font-size:14px;font-weight:700;
 }
 
 .sheet{position:fixed;inset:0;background:rgba(21,26,36,.42);display:none;align-items:flex-end;z-index:40}
@@ -1070,6 +1067,16 @@ body::before{content:none}   /* 写真の地は真っ白。放射グラデーシ
 <button class="winTab" id="winTab" type="button" aria-label="成果を見る" aria-haspopup="dialog">
   <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.2a2 2 0 0 0 0 4H5"/><path d="M17 6h2.8a2 2 0 0 1 0 4H19"/><path d="M12 15v3"/><path d="M8.4 21h7.2"/></svg></span>
 </button>
+
+<div class="sheet minSheet" id="sheetMin" role="dialog" aria-label="できた時間を入れる">
+  <div class="inner">
+    <div class="smName" id="smName"></div>
+    <div class="smNum"><b id="smNum">0</b><span id="smUnit"></span></div>
+    <input type="range" id="smRange" min="0" max="180" step="5" value="0">
+    <div class="mbTicks" id="smTicks"></div>
+    <button class="smDone" data-close="1" type="button">決定</button>
+  </div>
+</div>
 
 <div class="sheet winSheet" id="sheetWin" role="dialog" aria-label="成果">
   <div class="inner">
@@ -2072,6 +2079,18 @@ const minOf = id => +((state.tasks.find(t=>t.id===id)||{}).min) || 0;
 /* その日にそのタスクで何分やったか。鍵はタスクの id。
    枠ごとではなくタスクごとに持つ。入れ物（meta.mins）の形は変えていない。 */
 const doneMin = (d,id) => ((state.meta.mins[d]||{})[id]||{}).v || 0;
+
+/* カードの右に出す札。「?/120分以上」、入れたら「60/120分以上」。 */
+const unitOf = t => (+t.page) ? "ページ" : "分";
+const tgtOf  = t => (+t.page) ? (+t.page) : (+t.min || 0);
+function minLabel(t){
+  const v = doneMin(sel, t.id), g = tgtOf(t), U = unitOf(t);
+  const l = v ? String(v) : "?";
+  return g ? (l+"/"+g+U+(t.minPlus?"以上":"")) : (l+U);
+}
+
+/* つなぐ組。ここに書いた並びだけ、丸と丸が線でつながる。 */
+const LINK = [["shunkan","shunei"]];
 function setDoneMin(d, id, v){
   v = Math.max(0, Math.min(180, Math.round(v)));
   const day = state.meta.mins[d] || (state.meta.mins[d] = {});
@@ -2364,6 +2383,8 @@ function renderTasks(){
     return showDone ? l : l.filter(t=>!done.includes(t.id));
   };
 
+  const flowIds = [].concat.apply([], CATS.map(visOf)).map(t=>t.id);
+  let seq=0;
   let markedNow=false;
   let drew=0;
   for(const cat of CATS){
@@ -2394,13 +2415,17 @@ function renderTasks(){
       b.innerHTML='<span class="box">&#10003;</span><span class="tx"><span class="nm"></span>'+
         (t.note?'<span class="nt"></span>':'')+'</span>'+(t.core?'<span class="star">&#9733;</span>':'');
       b.querySelector(".nm").textContent=t.name;
-      if(+t.min || +t.page){
-        const mn=document.createElement("span");
-        mn.className="mn";
-        mn.textContent = (+t.page) ? (+t.page)+"ページ"
-                                   : (+t.min)+"分"+(t.minPlus?"以上":"");
-        b.querySelector(".nm").appendChild(mn);
-      }
+
+      /* 右の札。押すと小さい画面が出て、そこでスライドして入れる。
+         .task は button なので、中に button は置けない。span に役を持たせる。 */
+      const tm=document.createElement("span");
+      tm.className="tmbox"; tm.setAttribute("role","button"); tm.tabIndex=0;
+      tm.textContent=minLabel(t);
+      tm.setAttribute("aria-label", t.name+" でできた"+unitOf(t)+"を入れる");
+      const openIt = e=>{ e.stopPropagation(); e.preventDefault(); openMin(t.id); };
+      tm.addEventListener("click", openIt);
+      tm.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" ") openIt(e); });
+      b.appendChild(tm);
       let hasRest=false;
       if(t.note) hasRest = paintNoteSplit(b.querySelector(".nt"), t.note);
       if(hasRest){
@@ -2427,7 +2452,8 @@ function renderTasks(){
       const step=document.createElement("div");
       step.className="step";
       step.appendChild(b);
-      step.appendChild(minBar(t));
+      if(LINK.some(p => p[0]===t.id && flowIds[seq+1]===p[1])) step.dataset.link="1";
+      seq++;
       step.style.setProperty("--c", cat.c);
       step.style.setProperty("--soft", cat.soft);
       if(d) step.dataset.done="1";
@@ -3143,69 +3169,34 @@ function paintNote(el, note){
 }
 
 
-/* タスクの下に出す「何分できた？」のバー。
-   ふだんはボタンだけ。押すと開く。開いた状態は openBars が覚えていて、
-   チェックを付けて描き直されても閉じない。 */
-function minBar(t){
-  const wrap=document.createElement("div");
-  wrap.className="mbar";
-  wrap.dataset.open = openBars.has(t.id) ? "1" : "0";
 
-  const byPage = !!(+t.page);            /* 分ではなくページで数えるタスク */
-  const U   = byPage ? "ページ" : "分";
-  const tgt = byPage ? (+t.page) : (+t.min || 0);
-  const now = ()=>doneMin(sel, t.id);
-  const isOpen = ()=> wrap.dataset.open==="1";
-  const label  = ()=> isOpen() ? "閉じる"
-                    : (now() ? now()+U+" できた" : "何"+U+"できた？");
 
-  const btn=document.createElement("button");
-  btn.type="button"; btn.className="mbTog";
-  btn.textContent=label();
-  wrap.appendChild(btn);
-
-  const pane=document.createElement("div");
-  pane.className="mbPane";
-  const head=document.createElement("div");
-  head.className="mbNum";
-  const big=document.createElement("b"); big.textContent=now();
-  const unit=document.createElement("span");
-  unit.textContent = tgt ? (U+" / 目安 "+tgt+U+(t.minPlus?"以上":"")) : U;
-  head.append(big, unit);
-
-  const rng=document.createElement("input");
-  rng.type="range"; rng.min="0";
-  rng.max  = byPage ? "10" : "180";      /* ページは 0〜10、分は 0〜180 */
-  rng.step = byPage ? "1"  : "5";
-  rng.value=String(now());
-  rng.setAttribute("aria-label", t.name+" でできた"+U);
-
-  const ticks=document.createElement("div");
-  ticks.className="mbTicks";
+/* 右の札を押すと出る小さい画面。ここでスライドして、できた分を入れる。 */
+let minTaskId = null;
+function openMin(id){
+  const t = state.tasks.find(x=>x.id===id); if(!t) return;
+  minTaskId = id;
+  const byPage = !!(+t.page), U = unitOf(t), g = tgtOf(t);
+  $("#smName").textContent = t.name;
+  $("#smUnit").textContent = g ? (U+" / 目安 "+g+U+(t.minPlus?"以上":"")) : U;
+  const r = $("#smRange");
+  r.max  = byPage ? "10" : "180";
+  r.step = byPage ? "1"  : "5";
+  r.value = String(doneMin(sel, id));
+  $("#smNum").textContent = r.value;
+  const tk = $("#smTicks"); tk.innerHTML="";
   (byPage ? [0,2,4,6,8,10] : [0,30,60,90,120,150,180]).forEach(v=>{
-    const sp=document.createElement("span"); sp.textContent=v; ticks.appendChild(sp);
+    const sp=document.createElement("span"); sp.textContent=v; tk.appendChild(sp);
   });
-
-  /* 動かしている間は数字だけ変える。離したときに1回だけ保存する。
-     毎回保存すると、指を動かすたびに書き込みと同期が走って重い。 */
-  rng.addEventListener("input", ()=>{ big.textContent=rng.value; });
-  rng.addEventListener("change", ()=>{
-    setDoneMin(sel, t.id, +rng.value);
-    big.textContent=rng.value;
-    btn.textContent=label();
-  });
-
-  pane.append(head, rng, ticks);
-  wrap.appendChild(pane);
-
-  btn.onclick=()=>{
-    const to = isOpen() ? "0" : "1";
-    wrap.dataset.open=to;
-    if(to==="1") openBars.add(t.id); else openBars.delete(t.id);
-    btn.textContent=label();
-  };
-  return wrap;
+  openSheet($("#sheetMin"));
 }
+/* 動かしている間は数字だけ。離したときに1回だけ保存する。 */
+$("#smRange").addEventListener("input", ()=>{ $("#smNum").textContent = $("#smRange").value; });
+$("#smRange").addEventListener("change", ()=>{
+  if(!minTaskId) return;
+  setDoneMin(sel, minTaskId, +$("#smRange").value);
+  renderTasks();
+});
 
 /* ---- 編集 ---- */
 function renderEdit(){
