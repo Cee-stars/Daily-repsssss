@@ -1223,7 +1223,9 @@ const DEFAULT_TASKS = [
      レッスンなし日の値にそろえてある（★あり）。 */
   {id:"pronlearn", cat:"pron", name:"発音学習", core:false, dayType:"both", min:40, note:"Atsueigo"},
 
-  {id:"shunkan", cat:"grammar", name:"GrammarSchool追加 → 瞬間英作文", core:false, dayType:"both", reps:2, min:30, note:""},
+  {id:"shunkan", cat:"grammar", name:"GrammarSchool", core:false, dayType:"both", min:30, note:""},
+
+  {id:"shunei", cat:"grammar", name:"瞬間英作文", core:false, dayType:"both", reps:2, note:""},
 
   {id:"atsuhyo", cat:"grammar", name:"文法", core:false, dayType:"both", min:60, minPlus:true, note:""},
 
@@ -1257,7 +1259,7 @@ const DEFAULT_TASKS = [
    上の一覧を直したときは、この数字を1つ増やすこと。
    （時刻で比べていたが、端末で★を付け直すなどすると、その時刻が
      判定の時刻を追い越して入れ替えが届かなくなるのでやめた） */
-const TASKS_REV = 68;
+const TASKS_REV = 69;
 
 const KEY = "dailyreps.v2";
 const REMOTE = "data/state.json";   // Artifact 版の保存先
@@ -2049,7 +2051,7 @@ function setDoneMin(d, id, v){
 /* どのタスクのバーを開いているか。画面を描き直しても開いたままにする */
 const openBars = new Set();
 /* 残りの重さ順。先に手を付けてほしいものを上に置く */
-const ORDER = ["lesson25","prep5","lrev","onebun","shunkan","atsuhyo","pronlearn","dist1","keepduo","undsh"];
+const ORDER = ["lesson25","prep5","lrev","onebun","shunkan","shunei","atsuhyo","pronlearn","dist1","keepduo","undsh"];
 
 function nameOf(id){
   const t = state.tasks.find(x=>x.id===id);
