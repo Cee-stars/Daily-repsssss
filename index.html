@@ -266,7 +266,7 @@ button{background:none;border:0;cursor:pointer}
   border-color:var(--check);
   background:radial-gradient(circle at 50% 50%, var(--check) 0 5.5px, #fff 5.5px);
 }
-.task[data-done="1"] .nm{color:#B5B2AD}
+.task[data-done="1"] .nm{color:#B5B2AD;text-decoration:line-through;text-decoration-thickness:1.5px}
 .task .tx{flex:1;min-width:0}
 .task .nm{display:block;font-size:14.5px;font-weight:700;line-height:1.4;letter-spacing:-.01em}
 .task .tmbox{
@@ -2483,15 +2483,6 @@ function renderTasks(){
     el.appendChild(w);
   }
 
-  if(doneCount){
-    const c=document.createElement("button");
-    c.className="doneChip";
-    c.innerHTML = showDone
-      ? '終わったぶん <b>'+doneCount+'</b> をしまう'
-      : '終わったぶん <b>'+doneCount+'</b> を見る';
-    c.onclick=()=>{ showDone=!showDone; lsPut(SHOW_KEY, showDone?"1":"0"); renderTasks(); };
-    el.appendChild(c);
-  }
 }
 
 
@@ -3744,7 +3735,9 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 /* ---- 3D 演出の起動 ---- */
-let showDone = ls(SHOW_KEY)==="1";   /* 既定は「消す」。消えるのは不具合ではなく、隕石になってヌシに当たる演出。残したい人は一覧の切り替えで「消さない」にできる */
+/* 終わったタスクは消さず、名前に横線を引いて残す。
+   前は消す作りだったが、いまは残す。切り替えもやめた。 */
+let showDone = true;
 FX.init();
 /* スクロールごとの呼び出しはやめた。貼り付きは IntersectionObserver が見る。
    画面の大きさが変わると貼り付く位置も変わるので、そのときだけ作り直す。 */
