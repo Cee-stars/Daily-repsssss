@@ -2055,24 +2055,12 @@ function toggle(id, src){
     on = true;
   }
 
-  /* 隕石はカードがあった場所から飛ばすので、消える前に位置を控える */
-  const rect = (on && src) ? src.getBoundingClientRect() : null;
-
   if(arr.length) state.log[sel]=arr; else delete state.log[sel];
   save({day:sel, ids:touched});
 
-  const vis = visibleTasks();
-  const last = vis.length>0 && vis.every(t=>arr.includes(t.id));
-  const cat = C[(state.tasks.find(t=>t.id===id)||{}).cat] || C.speaking;
-
-  if(on && rect) hpPending++;          // 当たるまで HP は減らさない
-
-  if(on && rect && !reduced()){
-    fxRoll(src, rect, cat.c, ()=>{ render(); fxStrike(rect, cat.c, last); });
-  }else{
-    render();
-    if(on && rect) fxStrike(rect, cat.c, last);
-  }
+  /* 押したときの演出（カードが丸まって飛ぶ・火の玉）はやめた。
+     チェックしたら、名前に横線が引かれるだけ。 */
+  render();
 }
 
 
